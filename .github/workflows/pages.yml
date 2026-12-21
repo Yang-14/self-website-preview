@@ -1,0 +1,71 @@
+name: 公开入口测试站
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'shared/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'data/bookmarks.json'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'tsconfig.json'
+      - '*.config.ts'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: preview-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v6
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck && pnpm test
+      - name: 生成站点并核对产物
+        env:
+          SITE_BASE: /${{ github.event.repository.name }}/
+        run: |
+          pnpm exec vite build
+          node scripts/version.ts
+          node scripts/check-dist.ts
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deploy
+      - name: 核对线上版本
+        env:
+          PAGE_URL: ${{ steps.deploy.outputs.page_url }}
+        run: |
+          for attempt in {1..12}; do
+            if curl -fsS "${PAGE_URL%/}/version.json?check=$GITHUB_SHA-$attempt" | jq -e --arg sha "$GITHUB_SHA" '.commitSha == $sha'; then
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
