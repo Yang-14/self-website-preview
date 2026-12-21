@@ -205,6 +205,14 @@
       "url": "https://www.ddbj.nig.ac.jp/",
       "favorite": false,
       "order": 21
+    },
+    {
+      "id": "demo-22",
+      "categoryId": "resource",
+      "title": "bioRxiv",
+      "url": "https://www.biorxiv.org/",
+      "favorite": false,
+      "order": 22
     }
   ]
 }
