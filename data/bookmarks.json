@@ -41,7 +41,7 @@
     {
       "id": "demo-1",
       "categoryId": "database",
-      "title": "NCBI",
+      "title": "NCBI 数据库",
       "url": "https://ncbi.nlm.nih.gov/",
       "favorite": true,
       "order": 1
