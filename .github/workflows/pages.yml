@@ -56,6 +56,13 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
+      - name: 仅部署当前测试分支的最新提交
+        run: |
+          head_sha=$(git ls-remote --exit-code "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" refs/heads/main | cut -f1)
+          if [ "$head_sha" != "$GITHUB_SHA" ]; then
+            echo "测试分支已有更新，停止旧版部署。"
+            exit 1
+          fi
       - uses: actions/deploy-pages@v5
         id: deploy
       - name: 核对线上版本
