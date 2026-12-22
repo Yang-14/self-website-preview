@@ -57,7 +57,7 @@
     {
       "id": "demo-3",
       "categoryId": "resource",
-      "title": "Google学术",
+      "title": "Google 学术",
       "url": "https://scholar.google.com/",
       "favorite": true,
       "order": 3
