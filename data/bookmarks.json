@@ -49,7 +49,7 @@
     {
       "id": "demo-2",
       "categoryId": "resource",
-      "title": "PubMed 文献检索",
+      "title": "PubMed 生物医学文献检索",
       "url": "https://pubmed.ncbi.nlm.nih.gov/",
       "favorite": true,
       "order": 2
